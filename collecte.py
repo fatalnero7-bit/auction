@@ -33,6 +33,8 @@ def main():
     if not d.get("t") or len(d["items"]) < 1000:
         sys.exit("réponse incomplète : rien n'est noté")
     fin = int(d["t"] // 1000 // H * H)
+    if time.time() - fin > 12 * H and SOURCE.startswith("https://"):
+        sys.exit("la source n'avance plus : rien n'est noté")  # GitHub prévient par courriel
     n = len(d["items"][0]["s"])
     # une heure compte si au moins 1000 objets y ont un prix ; Blizzard en saute parfois une
     garder = []
