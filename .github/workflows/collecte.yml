@@ -1,0 +1,24 @@
+name: Collecte des prix
+on:
+  schedule:
+    - cron: "37 1,7,13,19 * * *"   # quatre fois par jour ; chaque passage couvre 24 heures
+  workflow_dispatch:
+  push:                          # premier passage dès la mise en ligne
+    paths: [collecte.py, .github/workflows/collecte.yml]
+permissions:
+  contents: write
+concurrency: collecte
+jobs:
+  collecte:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DEPOT: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}
+    steps:
+      - run: git clone --depth 1 "$DEPOT" .
+      - run: python3 collecte.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.json prix
+          git diff --cached --quiet || { git commit -m "Prix"; git push; }
